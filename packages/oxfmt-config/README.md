@@ -39,7 +39,7 @@ export default async function Post({ params }: PageProps<"/posts/[slug]">){
 }
 ```
 
-After, using the [`react`](#react) preset:
+After, with the [`react`](#react) preset:
 
 <!-- oxfmt-ignore -->
 ```tsx
@@ -105,9 +105,9 @@ export default defineConfig({
 })
 ```
 
-The function accepts all Oxfmt settings. The specified overrides are appended to the preset `overrides` array. All other options replace the preset value.
+The function accepts all Oxfmt settings. It adds your `overrides` after the preset overrides. All other options replace the preset value.
 
-Specify the `react` option to activate React-aware formatting:
+Specify the `react` option to activate the [`react` preset](#react):
 
 ```ts
 import { defineConfig } from '@guello/oxfmt-config'
@@ -117,13 +117,16 @@ export default defineConfig({ react: true })
 
 ### Without `defineConfig`
 
-Oxfmt has no `extends`, so spread a preset instead:
+Oxfmt has no `extends`. A preset can be spread instead:
 
 ```ts
 import { base } from '@guello/oxfmt-config'
 import { defineConfig } from 'oxfmt'
 
-export default defineConfig({ ...base, ignorePatterns: ['dist'] })
+export default defineConfig({
+  ...base,
+  ignorePatterns: ['dist'],
+})
 ```
 
 Export a preset directly to use it with no changes:
@@ -136,17 +139,17 @@ export { base as default } from '@guello/oxfmt-config'
 
 ### `base`
 
-The base preset activates the following features.
+The base preset activates these features:
 
-- **Clean syntax** with single quotes, trailing commas, no semicolons or unneeded parentheses. The line width is inherited from `.editorconfig`.
-- **Organized imports** grouping side-effect and built-in modules first, then external and internal modules.
+- **Clean syntax** with single quotes, trailing commas, no semicolons or unneeded parentheses. Oxfmt reads the line width from `.editorconfig`.
+- **Organized imports** with side-effect and built-in modules first, then external, internal and relative modules, then style imports.
 - **Standard formats** for other files, such as double quotes in CSS and single or no quotes in YAML files.
 - **Normalized JSDoc comments** with canonical tag aliases, wrapped lines, and short comments placed on a single line.
-- **Agent instructions** ignore code blocks to avoid formatting templates and examples (see [Agents](#agents)).
+- **Agent instructions** with no format changes in code blocks, so that templates and examples stay as written (see [Agents](#agents)).
 
 ### `react`
 
-The preset formats `.jsx`/`.tsx` files and adds a `react` import group after the built-in modules:
+The preset adds a `react` import group after the built-in modules:
 
 <!-- oxfmt-ignore -->
 ```ts
@@ -164,9 +167,9 @@ import { cn } from '@/lib/utils'
 
 ## Agents
 
-Agentic files and instructions follow the same rules as other code but ignore code blocks to avoid altering templates and examples.
+Agentic files and instructions follow the same rules as other code. Oxfmt does not format their code blocks, so that templates and examples stay as written.
 
-The configuration matches `AGENTS.md`, `CLAUDE.md`, and all files and folders defined in [`constants.ts`](./src/constants.ts) at any depth.
+The configuration matches `AGENTS.md`, `CLAUDE.md`, and all files and folders defined in [`constants.ts`](./src/constants.ts).
 
 ## License
 

@@ -25,16 +25,16 @@ export default defineConfig({
 
 Each option sets one rule:
 
-| Option                | Rule                     | Preset value                    |
-| --------------------- | ------------------------ | ------------------------------- |
-| `types`               | `type-enum`              | The Conventional Commits types. |
-| `scopes`              | `scope-enum`             | —                               |
-| `requireScope`        | `scope-empty`            | `false`: the scope is optional. |
-| `headerMaxLength`     | `header-max-length`      | `72`                            |
-| `bodyMaxLineLength`   | `body-max-line-length`   | `false`: no limit.              |
-| `footerMaxLineLength` | `footer-max-line-length` | `false`: no limit.              |
+| Option                | Rule                     | Preset value                   |
+| --------------------- | ------------------------ | ------------------------------ |
+| `types`               | `type-enum`              | The Conventional Commits types |
+| `scopes`              | `scope-enum`             | Not set: all scopes are valid  |
+| `requireScope`        | `scope-empty`            | `false`: the scope is optional |
+| `headerMaxLength`     | `header-max-length`      | `72`                           |
+| `bodyMaxLineLength`   | `body-max-line-length`   | `false`: no limit              |
+| `footerMaxLineLength` | `footer-max-line-length` | `false`: no limit              |
 
-An array of `types` replaces the Conventional Commits types. A function receives them and returns the new list:
+An array of `types` replaces the Conventional Commits types:
 
 ```ts
 import { defineConfig } from '@guello/commitlint-config'
@@ -46,13 +46,13 @@ export default defineConfig({
 
 The function also accepts all commitlint settings:
 
-- `rules` replace the rules that the options set
+- `rules` replace the rules set by the options
 - Configurations in `extends` apply after the preset
 - Any other key, such as `helpUrl` or `prompt`, replaces the preset value
 
 ### Without `defineConfig`
 
-Extend `@guello` in a JSON configuration, such as `.commitlintrc.json`:
+Extend `@guello` in a JSON or JSONC configuration, such as `.commitlintrc.json`:
 
 ```json
 {
@@ -75,14 +75,12 @@ Or in the `commitlint` key of `package.json`:
 
 ## Preset
 
-The preset extends [`@commitlint/config-conventional`](https://github.com/conventional-changelog/commitlint/tree/master/%40commitlint/config-conventional) with these changes:
+The preset extends [`@commitlint/config-conventional`](https://github.com/conventional-changelog/commitlint/tree/master/%40commitlint/config-conventional) with the following changes:
 
 - **Short headers** of 72 characters or fewer, instead of 100.
 - **Free-form body and footer** with no line length limit, so that paragraphs, links and logs can stay on one line.
 
-<details>
-
-<summary><strong>Example</strong></summary>
+### Example
 
 Before:
 

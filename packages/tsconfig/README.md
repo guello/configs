@@ -58,7 +58,7 @@ The `node` preset uses the ES2024 APIs, like `Object.groupBy`, and relative `.ts
 
 The `react` preset accepts JSX, DOM globals, and CSS modules with a declaration file, such as `button.module.d.css.ts`.
 
-In all presets, a parameter starting with `_` can stay unused.
+In all presets, a parameter with a name that starts with `_` can stay unused.
 
 ## Example
 

@@ -34,12 +34,12 @@ export default defineConfig({
 
 The function accepts all Oxlint settings:
 
-- `env`, `plugins`, `jsPlugins` and `overrides` are merged with the preset values
+- `env`, `plugins`, `jsPlugins` and `overrides` merge with the preset values
 - `rules`, `categories` and `options` replace only the preset keys they set
 - Configurations in `extends` apply after the preset
 - Any other key replaces the preset value
 
-Specify the `node` or `react` option to activate the corresponding preset:
+Specify the `node` or `react` option to activate the preset with that name:
 
 ```ts
 import { defineConfig } from '@guello/oxlint-config'
@@ -72,7 +72,7 @@ export { node as default } from '@guello/oxlint-config'
 
 ### `base`
 
-The base preset activates the following features.
+The base preset activates these features:
 
 - **Strict type-aware rules** such as `no-misused-promises` and `prefer-nullish-coalescing`.
 - **Correctness rules** reported as errors, with a selection of the most important rules from the `eslint`, `import`, `jsdoc`, `oxc`, `promise`, `typescript` and `unicorn` plugins.
@@ -354,7 +354,7 @@ export function Slideshow({ photos, status, onShare }: Props) {
 The presets load [`@guello/oxlint-plugin`](https://github.com/guello/configs/tree/main/packages/oxlint-plugin#readme) and turn on its rules:
 
 - `@guello/func-style`: enforces `function` declarations at module scope and `const` arrows inside function bodies.
-- `@guello/no-inferrable-return-type`: omits keyword return types that TypeScript infers, such as `string` and `Promise<void>`.
+- `@guello/no-inferrable-return-type`: reports keyword return types, such as `string` and `Promise<void>`, when TypeScript infers the same type.
 
 ## License
 
