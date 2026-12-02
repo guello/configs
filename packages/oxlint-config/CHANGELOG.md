@@ -1,5 +1,18 @@
 # @guello/oxlint-config
 
+## 0.3.0
+
+### Minor Changes
+
+- 094dde3: With `@guello/no-inferrable-return-type`, the presets report only the return types that TypeScript infers as the same exact type. `oxlint --fix` removes these types automatically. To report all keyword return types again, set the option `exact: false`.
+
+### Patch Changes
+
+- 2cf0b90: When you set both `node` and `react`, the error from `defineConfig` now tells that you cannot use the two presets together.
+- Updated dependencies [094dde3]
+- Updated dependencies [094dde3]
+  - @guello/oxlint-plugin@0.3.0
+
 ## 0.2.0
 
 ### Minor Changes
