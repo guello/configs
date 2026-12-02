@@ -10,15 +10,16 @@ import type { UserConfig } from './types.ts'
  * `extends` apply after the shared rules.
  *
  * @example
- *   export default defineConfig({ node: true, ignorePatterns: ['dist'] })
+ *   export default defineConfig({
+ *     node: true,
+ *     ignorePatterns: ['dist'],
+ *   })
  *
  * @see {@link https://github.com/guello/configs/tree/main/packages/oxlint-config#usage | Usage}
  */
 export function defineConfig(config: UserConfig = {}): OxlintConfig {
   const { node: isNode, react: isReact, ...settings } = config
-  if (isNode && isReact) {
-    throw new TypeError('Set `node` or `react`, not both.')
-  }
+  if (isNode && isReact) throw new TypeError('Cannot use both `node` and `react` presets together.')
   const preset = isReact ? react : isNode ? node : base
   const env = { ...preset.env, ...settings.env }
   return {
