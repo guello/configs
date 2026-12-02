@@ -9,5 +9,6 @@ export const describe = (settings: Settings) => settings.name
  * @private
  */
 export function same(left: number, right: string): boolean {
+  if (right === '') return false
   return left == Number(right)
 }

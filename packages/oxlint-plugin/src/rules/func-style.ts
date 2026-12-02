@@ -1,12 +1,7 @@
 import { type ESTree, type Rule, type SourceCode, defineRule } from '@oxlint/plugins'
 
-type FunctionNode = ESTree.ArrowFunctionExpression | ESTree.Function
+import { enclosingFunction } from '../utils.ts'
 
-const FUNCTION_TYPES = new Set<string>([
-  'ArrowFunctionExpression',
-  'FunctionDeclaration',
-  'FunctionExpression',
-])
 const THIS_SCOPES = new Set<string>(['FunctionDeclaration', 'FunctionExpression'])
 const CLASS_MEMBERS = new Set<string>(['AccessorProperty', 'PropertyDefinition', 'StaticBlock'])
 const KEYED = new Set<string>([
@@ -17,17 +12,6 @@ const KEYED = new Set<string>([
   'TSMethodSignature',
   'TSPropertySignature',
 ])
-
-function isFunction(node: ESTree.Node): node is FunctionNode {
-  return FUNCTION_TYPES.has(node.type)
-}
-
-function hasEnclosingFunction(node: ESTree.Node) {
-  for (let current = node.parent; current; current = current.parent) {
-    if (isFunction(current)) return true
-  }
-  return false
-}
 
 function isModuleScope(declaration: ESTree.VariableDeclaration) {
   const { parent } = declaration
@@ -106,12 +90,16 @@ export const funcStyle: Rule = defineRule({
     type: 'suggestion',
     docs: {
       description:
-        'Use `function` declarations at module scope and `const` arrows inside function bodies.',
+        'Use `function` declarations at module scope and `const` arrow functions in function bodies.',
+      url: 'https://github.com/guello/configs/blob/main/packages/oxlint-plugin/docs/rules/func-style.md',
     },
     messages: {
-      defaultArrow: 'Write the default export as a named `export default function`.',
-      moduleArrow: 'Define `{{name}}` with a `function` declaration at module scope.',
-      nestedArrow: 'Define `{{name}}` as a `const` arrow inside a function body.',
+      defaultArrow:
+        'The default export is an arrow function. Use `export default function` with a name.',
+      moduleArrow:
+        '`{{name}}` is a function in a `const` variable at module scope. Use a `function` declaration.',
+      nestedArrow:
+        '`{{name}}` uses the `function` keyword in a function body. Use a `const` arrow function.',
     },
     fixable: 'code',
     schema: [],
@@ -176,7 +164,7 @@ export const funcStyle: Rule = defineRule({
         if (init.type === 'ArrowFunctionExpression') {
           if (isModuleScope(parent)) {
             context.report({
-              node,
+              node: id,
               messageId: 'moduleArrow',
               data: { name: id.name },
               fix: canDeclare(parent, init)
@@ -189,16 +177,16 @@ export const funcStyle: Rule = defineRule({
         }
         if (init.type !== 'FunctionExpression' || init.generator || thisUsers.has(init)) return
         if (isModuleScope(parent)) {
-          context.report({ node, messageId: 'moduleArrow', data: { name: id.name } })
+          context.report({ node: id, messageId: 'moduleArrow', data: { name: id.name } })
           return
         }
-        if (hasThisParameter(init) || hasAssertionSignature(init) || !hasEnclosingFunction(node)) {
+        if (hasThisParameter(init) || hasAssertionSignature(init) || !enclosingFunction(node)) {
           return
         }
-        context.report({ node, messageId: 'nestedArrow', data: { name: id.name } })
+        context.report({ node: id, messageId: 'nestedArrow', data: { name: id.name } })
       },
       'FunctionDeclaration:exit'(node) {
-        if (!node.id || node.generator || !hasEnclosingFunction(node)) return
+        if (!node.id || node.generator || !enclosingFunction(node)) return
         if (
           thisUsers.has(node) ||
           hasThisParameter(node) ||
@@ -211,9 +199,14 @@ export const funcStyle: Rule = defineRule({
         context.report({ node: node.id, messageId: 'nestedArrow', data: { name: node.id.name } })
       },
       ExportDefaultDeclaration(node) {
-        if (node.declaration.type === 'ArrowFunctionExpression') {
-          context.report({ node, messageId: 'defaultArrow' })
-        }
+        if (node.declaration.type !== 'ArrowFunctionExpression') return
+        const exportToken = context.sourceCode.getFirstToken(node)
+        const defaultToken = exportToken && context.sourceCode.getTokenAfter(exportToken)
+        const loc =
+          exportToken && defaultToken
+            ? { start: exportToken.loc.start, end: defaultToken.loc.end }
+            : node.loc
+        context.report({ loc, messageId: 'defaultArrow' })
       },
     }
   },

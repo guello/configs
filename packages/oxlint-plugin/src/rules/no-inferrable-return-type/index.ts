@@ -1,11 +1,17 @@
 import { type ESTree, type Rule, defineRule } from '@oxlint/plugins'
 
-import { isolatedDeclarations } from '../utils.ts'
-
-type FunctionNode = ESTree.ArrowFunctionExpression | ESTree.Function
+import { type FunctionNode, enclosingFunction } from '../../utils.ts'
+import { infersSameType, keywordKind, typeArgument } from './inference.ts'
+import { isolatedDeclarations } from './tsconfig.ts'
 
 interface Options {
   allowExported?: boolean
+  /**
+   * With `true`, the rule reports a return type only when TypeScript infers the same type, and
+   * `oxlint --fix` removes it. With `false`, it reports all keyword return types with a
+   * suggestion.
+   */
+  exact?: boolean
 }
 
 interface Candidate {
@@ -30,23 +36,8 @@ const EXPORT_PATH = new Set<string>([
   'VariableDeclarator',
 ])
 
-const KEYWORDS = new Set<string>([
-  'TSBigIntKeyword',
-  'TSBooleanKeyword',
-  'TSNullKeyword',
-  'TSNumberKeyword',
-  'TSStringKeyword',
-  'TSSymbolKeyword',
-])
-
-function typeArgument(type: ESTree.TSType, name: string): ESTree.TSType | undefined {
-  if (type.type !== 'TSTypeReference' || type.typeName.type !== 'Identifier') return undefined
-  const params = type.typeArguments?.params ?? []
-  return type.typeName.name === name && params.length === 1 ? params[0] : undefined
-}
-
 function isKeywordValue(type: ESTree.TSType): boolean {
-  if (KEYWORDS.has(type.type)) return true
+  if (keywordKind(type)) return true
   if (type.type === 'TSArrayType') return isKeywordValue(type.elementType)
   const element = typeArgument(type, 'Array')
   return element ? isKeywordValue(element) : false
@@ -109,18 +100,24 @@ export const noInferrableReturnType: Rule = defineRule({
   meta: {
     type: 'suggestion',
     docs: {
-      description: 'Omit keyword return types that TypeScript infers.',
+      description: 'Remove a return type when TypeScript infers the same type.',
+      url: 'https://github.com/guello/configs/blob/main/packages/oxlint-plugin/docs/rules/no-inferrable-return-type.md',
     },
+    fixable: 'code',
     hasSuggestions: true,
     messages: {
-      inferrable: 'Do not specify inferrable return types.',
-      remove: 'Remove the return type.',
+      inferred: 'TypeScript infers `{{type}}` for this function. Remove the return type.',
+      inferrable: 'If TypeScript infers `{{type}}` for this function, remove the return type.',
+      remove: 'Remove the `{{type}}` return type.',
     },
     schema: [
       {
         type: 'object',
         properties: {
           allowExported: {
+            type: 'boolean',
+          },
+          exact: {
             type: 'boolean',
           },
         },
@@ -132,9 +129,9 @@ export const noInferrableReturnType: Rule = defineRule({
     const candidates: Candidate[] = []
     const declaredOverloads = new Set<string>()
     const exportedNames = new Set<string>()
+    const returns: ESTree.ReturnStatement[] = []
     const thisMembers: ESTree.MemberExpression[] = []
 
-    // A function that calls itself might need the return type because TypeScript cannot infer circular types.
     const isRecursive = (node: FunctionNode) => {
       const { declaration, name } = binding(node)
       const variable =
@@ -164,10 +161,14 @@ export const noInferrableReturnType: Rule = defineRule({
         candidates.length = 0
         declaredOverloads.clear()
         exportedNames.clear()
+        returns.length = 0
         thisMembers.length = 0
       },
       TSDeclareFunction(node) {
         if (node.id) declaredOverloads.add(node.id.name)
+      },
+      ReturnStatement(node) {
+        returns.push(node)
       },
       MemberExpression(node) {
         if (node.object.type === 'ThisExpression' && !node.computed) thisMembers.push(node)
@@ -187,16 +188,37 @@ export const noInferrableReturnType: Rule = defineRule({
       'Program:exit'() {
         const options = (context.options[0] ?? {}) as Options
         const allowExported = options.allowExported ?? isolatedDeclarations(context.filename)
+        const exact = options.exact ?? true
+        const ownReturns = new Map<ESTree.Node, ESTree.ReturnStatement[]>(
+          candidates.map(({ node }) => [node, []]),
+        )
+        for (const statement of returns) {
+          const owner = enclosingFunction(statement)
+          if (owner) ownReturns.get(owner)?.push(statement)
+        }
         for (const { node, returnType, exported } of candidates) {
           if (allowExported) {
             if (exported === true) continue
             if (typeof exported === 'string' && exportedNames.has(exported)) continue
           }
           if (isRecursive(node)) continue
+          const data = { type: context.sourceCode.getText(returnType.typeAnnotation) }
+          if (!exact) {
+            context.report({
+              node: returnType,
+              messageId: 'inferrable',
+              data,
+              suggest: [{ messageId: 'remove', data, fix: fixer => fixer.remove(returnType) }],
+            })
+            continue
+          }
+          const own = ownReturns.get(node) ?? []
+          if (!infersSameType(node, returnType.typeAnnotation, own, context.sourceCode)) continue
           context.report({
             node: returnType,
-            messageId: 'inferrable',
-            suggest: [{ messageId: 'remove', fix: fixer => fixer.remove(returnType) }],
+            messageId: 'inferred',
+            data,
+            fix: fixer => fixer.remove(returnType),
           })
         }
       },

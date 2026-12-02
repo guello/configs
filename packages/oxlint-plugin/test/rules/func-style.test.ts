@@ -46,7 +46,7 @@ tester.run('func-style', funcStyle, {
     {
       code: 'export const exported = (value: number) => value',
       output: 'export function exported(value: number) {\n  return value\n}',
-      errors: [{ messageId: 'moduleArrow', data: { name: 'exported' } }],
+      errors: [{ messageId: 'moduleArrow', data: { name: 'exported' }, column: 13, endColumn: 21 }],
     },
     {
       code: 'const local = async () => {}',
@@ -99,7 +99,7 @@ tester.run('func-style', funcStyle, {
     },
     {
       code: 'export function outer() { const inner = function () { return 1 }\n  return inner() }',
-      errors: [{ messageId: 'nestedArrow', data: { name: 'inner' } }],
+      errors: [{ messageId: 'nestedArrow', data: { name: 'inner' }, column: 32, endColumn: 37 }],
     },
     {
       code: 'export function outer() { const arrow = () => { function deep() {} return deep } \n  return arrow }',
@@ -127,7 +127,7 @@ tester.run('func-style', funcStyle, {
     },
     {
       code: 'export default (value: number) => value',
-      errors: [{ messageId: 'defaultArrow' }],
+      errors: [{ messageId: 'defaultArrow', line: 1, column: 0, endLine: 1, endColumn: 14 }],
     },
     {
       code: 'export default async () => {}',
