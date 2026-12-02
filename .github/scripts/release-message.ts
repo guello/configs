@@ -1,13 +1,5 @@
 import { appendFile, readFile } from 'node:fs/promises'
 
-interface ReleasePlan {
-  releases: {
-    name: string
-    newVersion: string
-    type: string
-  }[]
-}
-
 const MAX_HEADER_LENGTH = 72
 
 function header(packages: string[]) {
@@ -21,8 +13,10 @@ function header(packages: string[]) {
     : `chore(release): ${first} and ${others.length} more`
 }
 
-async function main(planPath: string) {
-  const plan = JSON.parse(await readFile(planPath, 'utf8')) as ReleasePlan
+async function main(path: string) {
+  const plan = JSON.parse(await readFile(path, 'utf8')) as {
+    releases: { name: string; newVersion: string; type: string }[]
+  }
   const packages = plan.releases
     .filter(release => release.type !== 'none')
     .map(release => `${release.name}@${release.newVersion}`)
@@ -39,6 +33,6 @@ async function main(planPath: string) {
   process.stdout.write(outputs)
 }
 
-const [planPath] = process.argv.slice(2)
-if (!planPath) throw new Error('Pass the path of the release plan JSON file.')
-await main(planPath)
+const [path] = process.argv.slice(2)
+if (!path) throw new Error('Pass the path of the release plan JSON file.')
+await main(path)
