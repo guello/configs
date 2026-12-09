@@ -4,12 +4,12 @@ packages:
 catalogMode: strict
 
 catalog:
-  '@commitlint/cli': ^21.2.4
-  '@types/node': ^26.6.6
-  oxfmt: ^0.76.0
-  oxlint: ^1.91.0
-  oxlint-tsgolint: ^7.0.2005
+  '@commitlint/cli': ^21.3.0
+  '@types/node': ^26.6.11
+  oxfmt: ^0.81.0
+  oxlint: ^1.96.0
+  oxlint-tsgolint: ^7.0.2009
   publint: ^0.3.25
-  tsdown: ^0.23.5
+  tsdown: ^0.23.8
   typescript: ^7.0.2
-  vitest: ^5.1.0
+  vitest: ^5.1.2
