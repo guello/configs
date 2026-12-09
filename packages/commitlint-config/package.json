@@ -39,8 +39,8 @@
     "test": "pnpm run build && vitest run --dir test --exclude \"**/fixtures/**\""
   },
   "dependencies": {
-    "@commitlint/config-conventional": "^21.2.4",
-    "@commitlint/types": "^21.2.3"
+    "@commitlint/config-conventional": "^21.3.0",
+    "@commitlint/types": "^21.3.0"
   },
   "devDependencies": {
     "@commitlint/cli": "catalog:",

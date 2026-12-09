@@ -21,11 +21,11 @@
     "test": "pnpm -r run test"
   },
   "devDependencies": {
-    "@changesets/cli": "^3.0.3",
-    "@changesets/config": "^4.0.1",
+    "@changesets/cli": "^3.1.0",
+    "@changesets/config": "^4.1.0",
     "@commitlint/cli": "catalog:",
     "@types/node": "catalog:",
-    "knip": "^6.44.1",
+    "knip": "^6.50.0",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
